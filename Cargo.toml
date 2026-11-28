@@ -1,0 +1,18 @@
+[package]
+name = "psqlparse"
+version = "0.1.0"
+edition = "2021"
+license = "BSD-3-Clause"
+description = "Fast non-validating SQL parser and formatter for Python"
+
+[lib]
+name = "_psqlparse"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.28", features = ["abi3-py39"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
