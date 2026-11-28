@@ -218,17 +218,51 @@ fn skip_ws_all(s: &str, mut pos: usize) -> usize {
     pos
 }
 
+/// Map a character to its uppercase ASCII byte under Python's `re.IGNORECASE | re.UNICODE`.
+#[inline]
+fn py_re_upper_char(c: char) -> u8 {
+    if c.is_ascii() {
+        (c as u8).to_ascii_uppercase()
+    } else {
+        match c {
+            '\u{0130}' | '\u{0131}' => b'I', // İ, ı
+            '\u{017F}' => b'S',              // ſ
+            '\u{212A}' => b'K',              // K
+            _ => 0,
+        }
+    }
+}
+
+/// Fast-path first-byte uppercase under Python's `re.IGNORECASE | re.UNICODE`.
+#[inline]
+fn py_re_upper_byte(s: &str, pos: usize) -> u8 {
+    let b = s.as_bytes()[pos];
+    if b < 0x80 {
+        b.to_ascii_uppercase()
+    } else {
+        char_at(s, pos).map_or(0, py_re_upper_char)
+    }
+}
+
 /// Match a case-insensitive ASCII keyword followed by a word boundary `\b`.
 #[inline]
 fn match_kw_ci(s: &str, pos: usize, kw: &[u8]) -> Option<usize> {
     let bytes = s.as_bytes();
-    let end = pos + kw.len();
-    if end > bytes.len() {
-        return None;
-    }
-    if !bytes[pos..end].eq_ignore_ascii_case(kw) {
-        return None;
-    }
+    let end =
+        if pos + kw.len() <= bytes.len() && bytes[pos..pos + kw.len()].eq_ignore_ascii_case(kw) {
+            pos + kw.len()
+        } else {
+            // Fallback for Python re.IGNORECASE | re.UNICODE non-ASCII folds (İ, ı, ſ, K)
+            let mut p = pos;
+            for &target in kw {
+                let c = char_at(s, p)?;
+                if py_re_upper_char(c) != target {
+                    return None;
+                }
+                p += c.len_utf8();
+            }
+            p
+        };
     if end < bytes.len() {
         if let Some(c) = char_at(s, end) {
             if is_word_char(c) {
@@ -257,7 +291,7 @@ fn match_two_kw_ci(s: &str, pos: usize, kw1: &[u8], kw2: &[u8]) -> Option<usize>
 /// Match multi-word keywords from `SQL_REGEX` starting at `pos`.
 fn match_multiword_keyword(s: &str, pos: usize) -> Option<(TokenKind, usize)> {
     let bytes = s.as_bytes();
-    let b0 = bytes[pos].to_ascii_uppercase();
+    let b0 = py_re_upper_byte(s, pos);
 
     match b0 {
         b'L' => {
@@ -1185,7 +1219,7 @@ pub fn tokenize_str(text: &str) -> Vec<LexToken<'_>> {
 
 #[inline]
 fn match_special_kw(s: &str, pos: usize) -> Option<usize> {
-    let b = s.as_bytes()[pos].to_ascii_uppercase();
+    let b = py_re_upper_byte(s, pos);
     match b {
         b'C' => match_kw_ci(s, pos, b"CASE"),
         b'I' => match_kw_ci(s, pos, b"IN"),

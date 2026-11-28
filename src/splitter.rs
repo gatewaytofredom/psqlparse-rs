@@ -308,7 +308,6 @@ fn py_trim(s: &str) -> &str {
 }
 
 fn finalize_stmt(tokens: &[LexToken<'_>], strip_semicolon: bool) -> String {
-    let mut end = tokens.len();
     if strip_semicolon {
         // Match StripTrailingSemicolonFilter: walk backwards skipping whitespace/newline,
         // and if we hit `;` replace it (by truncating up to it, or replacing with nothing
@@ -334,9 +333,8 @@ fn finalize_stmt(tokens: &[LexToken<'_>], strip_semicolon: bool) -> String {
         }
     }
     let mut out = String::new();
-    for t in &tokens[..end] {
+    for t in tokens {
         out.push_str(t.value);
     }
-    let _ = &mut end;
     py_trim(&out).to_string()
 }

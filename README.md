@@ -1,16 +1,16 @@
-# psqlparse
+# psqlparse-rs
 
-[![CI](https://github.com/gatewaytofredom/psqlparse/actions/workflows/ci.yml/badge.svg)](https://github.com/gatewaytofredom/psqlparse/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/psqlparse.svg)](https://pypi.org/project/psqlparse/)
-[![Python Versions](https://img.shields.io/pypi/pyversions/psqlparse.svg)](https://pypi.org/project/psqlparse/)
-[![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](https://github.com/gatewaytofredom/psqlparse/blob/main/LICENSE)
+[![CI](https://github.com/gatewaytofredom/psqlparse-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/gatewaytofredom/psqlparse-rs/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/psqlparse-rs.svg)](https://pypi.org/project/psqlparse-rs/)
+[![Python Versions](https://img.shields.io/pypi/pyversions/psqlparse-rs.svg)](https://pypi.org/project/psqlparse-rs/)
+[![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](https://github.com/gatewaytofredom/psqlparse-rs/blob/main/LICENSE)
 
 A fast, drop-in replacement for [`sqlparse`](https://pypi.org/project/sqlparse/) to tokenize, split, parse, and format SQL in Python — up to **97x faster** on statement splitting and **25x faster** on lexing.
 
 ## Install
 
 ```bash
-pip install psqlparse
+pip install psqlparse-rs
 ```
 
 Prebuilt wheels are included for Linux, macOS, and Windows (Python 3.9+, no Rust toolchain needed).

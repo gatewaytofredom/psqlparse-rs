@@ -857,7 +857,7 @@ pub fn lookup_keyword(word: &str) -> TokenKind {
             };
         }
     }
-    let upper = word.to_ascii_uppercase();
+    let upper = word.to_uppercase();
     match KEYWORDS.binary_search_by_key(&upper.as_str(), |&(k, _)| k) {
         Ok(idx) => KEYWORDS[idx].1,
         Err(_) => TokenKind::Name,
